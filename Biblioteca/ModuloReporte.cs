@@ -1,73 +1,50 @@
-using System.Text;
-
 namespace Biblioteca;
 
-// modulo de reportes: arma el listado general y lo exporta
+// arma los textos que se muestran y el reporte general
 static class ModuloReporte
 {
-    // esto arma las lineas del reporte, las mascotas salen ordenadas por la columna elegida
-    // columna 4 = codigo, columna 1 = nombre
+    // muestra el DNI con asteriscos, solo se ven los ultimos 2 numeros
+    public static string ProtegerDni(string dni) => new string('*', dni.Length - 2) + dni.Substring(dni.Length - 2);
+
+    public static string LineaPropietario(string[] p) => p[1] + " | DNI: " + ProtegerDni(p[0]) + " | Telefono: " + p[2];
+
+    public static string LineaMascota(string[] m) => m[4] + " | " + m[1] + " | " + m[2] + " | " + m[3] + " años | DNI dueño: " + ProtegerDni(m[0]);
+
+    public static string LineaCita(string[] c) => c[6] + " | " + c[7] + " | " + c[2] + " " + c[3] + " | " + c[1] + " | " + c[4] + " | " + c[5];
+
+    // arma el reporte, las mascotas salen ordenadas por la columna elegida (4 = codigo, 1 = nombre)
     public static List<string> GenerarReporte(int columna)
     {
-        List<string> lineas = new List<string>();
-        lineas.Add("REPORTE - CLINICA DR. LEO");
-
-        lineas.Add("--- Propietarios ---");
-        foreach (string[] p in ModuloArchivo.Leer(ModuloArchivo.Propietarios))
-        {
-            lineas.Add(p[1] + " | DNI: " + ModuloFormato.ProtegerDni(p[0]) + " | Telefono: " + p[2]);
-        }
-
-        lineas.Add("--- Mascotas ---");
-        foreach (string[] m in ModuloOrdenamiento.Ordenar(ModuloArchivo.Leer(ModuloArchivo.Mascotas), columna))
-        {
-            lineas.Add(m[4] + " | " + m[1] + " | " + m[2] + " | " + m[3] + " años | DNI dueño: " + ModuloFormato.ProtegerDni(m[0]));
-        }
-
-        lineas.Add("--- Citas ---");
+        List<string[]> propietarios = ModuloArchivo.Leer(ModuloArchivo.Propietarios);
+        List<string[]> mascotas = ModuloOrdenamiento.Ordenar(ModuloArchivo.Leer(ModuloArchivo.Mascotas), columna);
         List<string[]> citas = ModuloArchivo.Leer(ModuloArchivo.Citas);
-        foreach (string[] c in citas)
-        {
-            lineas.Add(c[6] + " | " + c[7] + " | " + c[2] + " " + c[3] + " | " + c[1] + " | " + c[4] + " | " + c[5]);
-        }
 
+        List<string> lineas = new List<string> { "REPORTE - CLINICA DR. LEO", "--- Propietarios ---" };
+        lineas.AddRange(propietarios.Select(LineaPropietario));
+        lineas.Add("--- Mascotas ---");
+        lineas.AddRange(mascotas.Select(LineaMascota));
+        lineas.Add("--- Citas ---");
+        lineas.AddRange(citas.Select(LineaCita));
         lineas.Add("--- Totales ---");
-        lineas.Add("Propietarios: " + ModuloArchivo.Leer(ModuloArchivo.Propietarios).Count);
-        lineas.Add("Mascotas: " + ModuloArchivo.Leer(ModuloArchivo.Mascotas).Count);
-        lineas.Add("Citas: " + citas.Count + " (Pendientes: " + citas.Count(c => c[5] == "Pendiente")
+        lineas.Add("Propietarios: " + propietarios.Count + " | Mascotas: " + mascotas.Count + " | Citas: " + citas.Count
+            + " (Pendientes: " + citas.Count(c => c[5] == "Pendiente")
             + ", Atendidas: " + citas.Count(c => c[5] == "Atendida")
             + ", Canceladas: " + citas.Count(c => c[5] == "Cancelada") + ")");
-
         return lineas;
     }
 
-    // esto guarda el reporte en datos/reporte.txt y devuelve la ruta
-    public static string ExportarTexto(int columna)
-    {
-        // ERROR 11: las dos exportaciones repiten el mismo codigo para crear la carpeta y armar la ruta
-        Directory.CreateDirectory(ModuloArchivo.Carpeta);
-        string ruta = Path.Combine(ModuloArchivo.Carpeta, "reporte.txt");
-        File.WriteAllLines(ruta, GenerarReporte(columna));
-        return ruta;
-    }
-
-    // esto guarda las mascotas con su dueño en datos/expedientes.csv y devuelve la ruta
+    // guarda las mascotas con su dueño en expedientes.csv (cada campo entre comillas)
     public static string ExportarCsv()
     {
-        List<string> lineas = new List<string>();
-        lineas.Add("codigo,mascota,especie,edad,propietario,dni,telefono");
+        List<string> lineas = new List<string> { "codigo,mascota,especie,edad,propietario,dni,telefono" };
 
         foreach (string[] m in ModuloOrdenamiento.Ordenar(ModuloArchivo.Leer(ModuloArchivo.Mascotas), 4))
         {
             string[] p = ModuloBusqueda.BuscarPropietario(m[0]);
-
-            string[] campos = { m[4], m[1], m[2], m[3], p[1], ModuloFormato.ProtegerDni(m[0]), p[2] };
-            lineas.Add(string.Join(",", campos.Select(ModuloFormato.Csv)));
+            string[] campos = { m[4], m[1], m[2], m[3], p[1], ProtegerDni(m[0]), p[2] };
+            lineas.Add(string.Join(",", campos.Select(c => "\"" + c.Replace("\"", "\"\"") + "\"")));
         }
 
-        Directory.CreateDirectory(ModuloArchivo.Carpeta);
-        string ruta = Path.Combine(ModuloArchivo.Carpeta, "expedientes.csv");
-        File.WriteAllLines(ruta, lineas, new UTF8Encoding(true));
-        return ruta;
+        return ModuloArchivo.Exportar("expedientes.csv", lineas);
     }
 }

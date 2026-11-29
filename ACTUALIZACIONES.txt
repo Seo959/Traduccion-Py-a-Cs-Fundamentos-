@@ -1,23 +1,26 @@
-v0.13 - Atender citas, confirmaciones, totales y errores corregidos
+v0.14 - Codigo reducido: modulos mas cortos y sin repeticiones
 
 Ejecutar: dotnet run
 
+IDEA
+Esta version no agrega funciones. Se deja el codigo corto y sencillo, como en la Practica Lab 4:
+funciones pequenas, pocas lineas y sin repetir bloques. Todo funciona igual que en la v0.13.
+
 ACTUALIZACIONES
-1. Opcion 9 Atender cita: se escribe el codigo y la cita pasa a Atendida.
-   Solo se pueden cancelar o atender citas Pendientes.
-   ModuloEdicion.CambiarEstadoCita reemplaza a CancelarCita y sirve para los dos casos.
-2. ModuloConsola.Confirmar: pregunta s/n. Se usa al cancelar una cita y al eliminar una mascota.
-3. ModuloConsola.LeerNumero: repite la pregunta hasta que el numero este en el rango.
-   Se usa para el criterio de orden y para el tipo de tramite (el programa principal queda mas corto).
-4. ModuloFormato.Csv: pone cada campo entre comillas, asi una coma en un nombre ya no mueve las columnas.
-5. El reporte termina con una seccion "Totales": propietarios, mascotas y citas
-   (pendientes, atendidas y canceladas).
+1. ModuloFormato desaparece: ProtegerDni y las lineas de texto pasan a ModuloReporte (7 modulos en total).
+2. Las funciones cortas se escriben en una sola linea (DniValido, TelefonoValido, BuscarPropietario...).
+3. ModuloBusqueda.Buscar revisa todos los campos juntos, ya no compara campo por campo.
+   Usa las mismas lineas de texto que el reporte (LineaPropietario, LineaMascota, LineaCita).
+4. ModuloArchivo.Exportar guarda cualquier archivo de salida: se acabo el codigo repetido (error 11).
+5. ModuloConsola.LeerNumero tambien se usa para el menu y la edad. Se quitan EdadValida y FechaValida.
+   NormalizarFecha devuelve la fecha en DD/MM/AAAA o vacio si no es valida.
+6. PedirMascota une el bloque que pedia DNI y nombre (error 12).
+   CambiarEstado une cancelar y atender cita en una sola funcion de Program.
+7. Se usa try/catch en el menu, igual que Program.py de la Practica Lab 4: si algo falla, se muestra el mensaje y el programa sigue.
+8. using static ModuloConsola: se escribe LeerTexto en vez de ModuloConsola.LeerTexto.
 
-ERRORES SOLUCIONADOS: 8, 9 y 10
+ERRORES SOLUCIONADOS: 11 y 12
 
-ERRORES QUE SIGUEN (marcados en el codigo)
-11. Las dos exportaciones repiten el codigo que crea la carpeta y arma la ruta (nuevo)
-12. Se repite el bloque que pide DNI y nombre de la mascota (nuevo)
-Los dos son de orden y se arreglan en la v0.14 (depuracion).
+ERRORES QUE SIGUEN: ninguno marcado
 
-ESTA ES LA ULTIMA VERSION CON FUNCIONES NUEVAS. La v0.14 solo reduce y ordena el codigo, la v0.15 agrega la parte visual.
+La v0.15 es la final: separadores y arte ASCII en un modulo propio (ModuloArte).
