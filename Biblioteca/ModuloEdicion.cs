@@ -1,10 +1,10 @@
 namespace Biblioteca;
 
-// modulo de edicion: cancela citas y elimina mascotas
+// modulo de edicion: cambia el estado de las citas y elimina mascotas
 static class ModuloEdicion
 {
-    // esto cambia el estado de una cita a Cancelada usando su codigo
-    public static string CancelarCita(string codigo)
+    // esto cambia el estado de una cita pendiente (Cancelada o Atendida) usando su codigo
+    public static string CambiarEstadoCita(string codigo, string nuevoEstado)
     {
         List<string[]> citas = ModuloArchivo.Leer(ModuloArchivo.Citas);
 
@@ -12,11 +12,11 @@ static class ModuloEdicion
         {
             if (c[6].ToLower() == codigo.ToLower())
             {
-                if (c[5] == "Cancelada") return "Esa cita ya esta cancelada";
+                if (c[5] != "Pendiente") return "La cita ya esta " + c[5].ToLower();
 
-                c[5] = "Cancelada";
+                c[5] = nuevoEstado;
                 ModuloArchivo.Reescribir(ModuloArchivo.Citas, citas);
-                return "Cita cancelada";
+                return "Cita " + nuevoEstado.ToLower();
             }
         }
 

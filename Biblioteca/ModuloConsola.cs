@@ -22,4 +22,24 @@ static class ModuloConsola
 
         return texto;
     }
+
+    // esto pide un numero y repite la pregunta hasta que este entre el minimo y el maximo
+    public static int LeerNumero(string mensaje, int minimo, int maximo)
+    {
+        while (true)
+        {
+            if (int.TryParse(LeerTexto(mensaje), out int numero) && numero >= minimo && numero <= maximo)
+            {
+                return numero;
+            }
+
+            Console.WriteLine("Escribe un numero entre " + minimo + " y " + maximo);
+        }
+    }
+
+    // esto pregunta s/n y devuelve true solo si se responde s
+    public static bool Confirmar(string mensaje)
+    {
+        return LeerTexto(mensaje + " (s/n): ").ToLower() == "s";
+    }
 }

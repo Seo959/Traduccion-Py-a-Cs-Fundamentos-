@@ -25,10 +25,18 @@ static class ModuloReporte
         }
 
         lineas.Add("--- Citas ---");
-        foreach (string[] c in ModuloArchivo.Leer(ModuloArchivo.Citas))
+        List<string[]> citas = ModuloArchivo.Leer(ModuloArchivo.Citas);
+        foreach (string[] c in citas)
         {
             lineas.Add(c[6] + " | " + c[7] + " | " + c[2] + " " + c[3] + " | " + c[1] + " | " + c[4] + " | " + c[5]);
         }
+
+        lineas.Add("--- Totales ---");
+        lineas.Add("Propietarios: " + ModuloArchivo.Leer(ModuloArchivo.Propietarios).Count);
+        lineas.Add("Mascotas: " + ModuloArchivo.Leer(ModuloArchivo.Mascotas).Count);
+        lineas.Add("Citas: " + citas.Count + " (Pendientes: " + citas.Count(c => c[5] == "Pendiente")
+            + ", Atendidas: " + citas.Count(c => c[5] == "Atendida")
+            + ", Canceladas: " + citas.Count(c => c[5] == "Cancelada") + ")");
 
         return lineas;
     }
@@ -36,6 +44,7 @@ static class ModuloReporte
     // esto guarda el reporte en datos/reporte.txt y devuelve la ruta
     public static string ExportarTexto(int columna)
     {
+        // ERROR 11: las dos exportaciones repiten el mismo codigo para crear la carpeta y armar la ruta
         Directory.CreateDirectory(ModuloArchivo.Carpeta);
         string ruta = Path.Combine(ModuloArchivo.Carpeta, "reporte.txt");
         File.WriteAllLines(ruta, GenerarReporte(columna));
@@ -52,8 +61,8 @@ static class ModuloReporte
         {
             string[] p = ModuloBusqueda.BuscarPropietario(m[0]);
 
-            // ERROR 9: si un nombre lleva coma, las columnas del CSV se desordenan
-            lineas.Add(string.Join(",", m[4], m[1], m[2], m[3], p[1], ModuloFormato.ProtegerDni(m[0]), p[2]));
+            string[] campos = { m[4], m[1], m[2], m[3], p[1], ModuloFormato.ProtegerDni(m[0]), p[2] };
+            lineas.Add(string.Join(",", campos.Select(ModuloFormato.Csv)));
         }
 
         Directory.CreateDirectory(ModuloArchivo.Carpeta);

@@ -1,23 +1,23 @@
-v0.12 - Cancelar citas, eliminar mascotas y fechas bien comparadas
+v0.13 - Atender citas, confirmaciones, totales y errores corregidos
 
 Ejecutar: dotnet run
 
 ACTUALIZACIONES
-1. NormalizarFecha: la fecha se guarda y se compara siempre como DD/MM/AAAA.
-   "5/3/2026" y "05/03/2026" ya cuentan como el mismo dia en TurnoOcupado.
-   Python: normalizar_fecha
-2. Opcion 7 Cancelar cita: se escribe el codigo (CIT-2026-001) y la cita pasa a Cancelada.
-   Una cita cancelada ya no ocupa el turno.
-3. Opcion 8 Eliminar mascota: se escribe DNI del dueño y nombre. No se elimina si tiene citas.
-   Python: eliminar_mascota
-4. ModuloEdicion: modulo nuevo con CancelarCita y EliminarMascota.
-   ModuloArchivo.Reescribir: vuelve a escribir un archivo completo despues de un cambio.
-5. GenerarCodigo ahora busca el numero mas alto que existe y suma 1, ya no cuenta lineas.
-   Si hay EXP-001 y EXP-003, el siguiente es EXP-004 (no repite EXP-003).
+1. Opcion 9 Atender cita: se escribe el codigo y la cita pasa a Atendida.
+   Solo se pueden cancelar o atender citas Pendientes.
+   ModuloEdicion.CambiarEstadoCita reemplaza a CancelarCita y sirve para los dos casos.
+2. ModuloConsola.Confirmar: pregunta s/n. Se usa al cancelar una cita y al eliminar una mascota.
+3. ModuloConsola.LeerNumero: repite la pregunta hasta que el numero este en el rango.
+   Se usa para el criterio de orden y para el tipo de tramite (el programa principal queda mas corto).
+4. ModuloFormato.Csv: pone cada campo entre comillas, asi una coma en un nombre ya no mueve las columnas.
+5. El reporte termina con una seccion "Totales": propietarios, mascotas y citas
+   (pendientes, atendidas y canceladas).
 
-ERRORES SOLUCIONADOS: 3, 5 y 6
+ERRORES SOLUCIONADOS: 8, 9 y 10
 
 ERRORES QUE SIGUEN (marcados en el codigo)
-8. Si el criterio de orden es invalido, se ordena por codigo sin avisar
-9. Si un nombre lleva coma, las columnas del CSV se desordenan
-10. Cancelar y eliminar no piden confirmacion (nuevo)
+11. Las dos exportaciones repiten el codigo que crea la carpeta y arma la ruta (nuevo)
+12. Se repite el bloque que pide DNI y nombre de la mascota (nuevo)
+Los dos son de orden y se arreglan en la v0.14 (depuracion).
+
+ESTA ES LA ULTIMA VERSION CON FUNCIONES NUEVAS. La v0.14 solo reduce y ordena el codigo, la v0.15 agrega la parte visual.

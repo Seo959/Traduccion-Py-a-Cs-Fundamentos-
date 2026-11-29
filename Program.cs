@@ -1,4 +1,4 @@
-// v0.12 - Cancelar citas, eliminar mascotas y fechas bien comparadas
+// v0.13 - Atender citas, confirmaciones, totales y errores corregidos
 
 using Biblioteca;
 
@@ -12,7 +12,7 @@ class Program
         while (opcion != 0)
         {
             Console.WriteLine();
-            Console.WriteLine("=== CLINICA DR. LEO v0.12 ===");
+            Console.WriteLine("=== CLINICA DR. LEO v0.13 ===");
             Console.WriteLine("1. Registrar propietario");
             Console.WriteLine("2. Registrar mascota");
             Console.WriteLine("3. Agendar cita");
@@ -21,6 +21,7 @@ class Program
             Console.WriteLine("6. Exportar reporte (txt y csv)");
             Console.WriteLine("7. Cancelar cita");
             Console.WriteLine("8. Eliminar mascota");
+            Console.WriteLine("9. Atender cita");
             Console.WriteLine("0. Salir");
 
             int.TryParse(ModuloConsola.LeerTexto("Elige una opcion: "), out opcion);
@@ -33,6 +34,7 @@ class Program
             else if (opcion == 6) ExportarReporte();
             else if (opcion == 7) CancelarCita();
             else if (opcion == 8) EliminarMascota();
+            else if (opcion == 9) AtenderCita();
             else if (opcion != 0) Console.WriteLine("Opcion no valida");
         }
 
@@ -138,11 +140,7 @@ class Program
             Console.WriteLine(i + ". " + ModuloRegistro.Tipos[i]);
         }
 
-        if (!int.TryParse(ModuloConsola.LeerTexto("Tipo de tramite: "), out int numeroTipo) || numeroTipo < 0 || numeroTipo >= ModuloRegistro.Tipos.Length)
-        {
-            Console.WriteLine("Tipo invalido");
-            return;
-        }
+        int numeroTipo = ModuloConsola.LeerNumero("Tipo de tramite: ", 0, ModuloRegistro.Tipos.Length - 1);
 
         string codigo = ModuloRegistro.GenerarCodigo("CIT-" + DateTime.Now.Year + "-", ModuloArchivo.Citas, 6);
         ModuloArchivo.Guardar(ModuloArchivo.Citas, dni + "|" + nombre + "|" + fecha + "|" + hora + "|" + motivo + "|Pendiente|" + codigo + "|" + ModuloRegistro.Tipos[numeroTipo]);
@@ -162,21 +160,34 @@ class Program
         if (encontrados.Count == 0) Console.WriteLine("No se encontraron resultados");
     }
 
-    // esto cancela una cita pidiendo su codigo
+    // esto cancela una cita pidiendo su codigo y una confirmacion
     static void CancelarCita()
     {
-        // ERROR 10: se cancela sin pedir confirmacion, un codigo mal escrito cancela la cita equivocada
-        Console.WriteLine(ModuloEdicion.CancelarCita(ModuloConsola.LeerTexto("Codigo de la cita: ")));
+        string codigo = ModuloConsola.LeerTexto("Codigo de la cita: ");
+
+        if (ModuloConsola.Confirmar("Cancelar la cita " + codigo))
+        {
+            Console.WriteLine(ModuloEdicion.CambiarEstadoCita(codigo, "Cancelada"));
+        }
     }
 
-    // esto elimina una mascota pidiendo el DNI del dueño y su nombre
+    // esto marca una cita como atendida pidiendo su codigo
+    static void AtenderCita()
+    {
+        Console.WriteLine(ModuloEdicion.CambiarEstadoCita(ModuloConsola.LeerTexto("Codigo de la cita: "), "Atendida"));
+    }
+
+    // esto elimina una mascota pidiendo el DNI del dueño, su nombre y una confirmacion
     static void EliminarMascota()
     {
+        // ERROR 12: se repite el bloque que pide DNI y nombre de la mascota (tambien esta en AgendarCita)
         string dni = ModuloConsola.LeerTexto("DNI del dueño: ");
         string nombre = ModuloConsola.LeerTexto("Nombre de la mascota: ");
 
-        // ERROR 10: tampoco pide confirmacion antes de eliminar
-        Console.WriteLine(ModuloEdicion.EliminarMascota(dni, nombre));
+        if (ModuloConsola.Confirmar("Eliminar a " + nombre))
+        {
+            Console.WriteLine(ModuloEdicion.EliminarMascota(dni, nombre));
+        }
     }
 
     // esto muestra el reporte en pantalla con las mascotas ordenadas
@@ -185,9 +196,7 @@ class Program
         Console.WriteLine("1. Ordenar por codigo");
         Console.WriteLine("2. Ordenar por nombre");
 
-        // ERROR 8: si se escribe otra cosa, se ordena por codigo sin avisar
-        int.TryParse(ModuloConsola.LeerTexto("Criterio: "), out int criterio);
-        int columna = criterio == 2 ? 1 : 4;
+        int columna = ModuloConsola.LeerNumero("Criterio: ", 1, 2) == 2 ? 1 : 4;
 
         foreach (string linea in ModuloReporte.GenerarReporte(columna))
         {
