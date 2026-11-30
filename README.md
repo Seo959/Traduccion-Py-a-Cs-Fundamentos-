@@ -69,4 +69,9 @@ Esta es la versión final (0.15), con separadores y dibujos ASCII.
 
 ## Integrantes
 
-- (completar con los nombres del equipo)
+- Arrelucea Camacho Angel
+- Ortiz Hernandez Angel
+- Danery Huaman Cruzado
+- Fernando Chingay Quispe
+- Perez Estela Alessandro
+
