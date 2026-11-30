@@ -7,3 +7,4 @@ ModuloBusqueda      buscar propietarios, mascotas y citas
 ModuloOrdenamiento  ordenar registros (burbuja)
 ModuloReporte       textos para mostrar, reporte y csv
 ModuloEdicion       cancelar y atender citas, eliminar mascotas
+ModuloArte          dibujos ASCII, cuadros y menu

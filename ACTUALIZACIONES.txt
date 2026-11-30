@@ -1,26 +1,20 @@
-v0.14 - Codigo reducido: modulos mas cortos y sin repeticiones
+v0.15 - Version final: separadores y animales ASCII
 
 Ejecutar: dotnet run
 
-IDEA
-Esta version no agrega funciones. Se deja el codigo corto y sencillo, como en la Practica Lab 4:
-funciones pequenas, pocas lineas y sin repetir bloques. Todo funciona igual que en la v0.13.
-
 ACTUALIZACIONES
-1. ModuloFormato desaparece: ProtegerDni y las lineas de texto pasan a ModuloReporte (7 modulos en total).
-2. Las funciones cortas se escriben en una sola linea (DniValido, TelefonoValido, BuscarPropietario...).
-3. ModuloBusqueda.Buscar revisa todos los campos juntos, ya no compara campo por campo.
-   Usa las mismas lineas de texto que el reporte (LineaPropietario, LineaMascota, LineaCita).
-4. ModuloArchivo.Exportar guarda cualquier archivo de salida: se acabo el codigo repetido (error 11).
-5. ModuloConsola.LeerNumero tambien se usa para el menu y la edad. Se quitan EdadValida y FechaValida.
-   NormalizarFecha devuelve la fecha en DD/MM/AAAA o vacio si no es valida.
-6. PedirMascota une el bloque que pedia DNI y nombre (error 12).
-   CambiarEstado une cancelar y atender cita en una sola funcion de Program.
-7. Se usa try/catch en el menu, igual que Program.py de la Practica Lab 4: si algo falla, se muestra el mensaje y el programa sigue.
-8. using static ModuloConsola: se escribe LeerTexto en vez de ModuloConsola.LeerTexto.
+1. ModuloArte (modulo nuevo): guarda los dibujos ASCII, el cuadro del menu y los titulos.
+   Gato, gato saludando, gato con lupa (Buscar), gato dormido (Salir), perro, perro triste y vaca.
+2. Cada opcion muestra su titulo dentro de un cuadro con un dibujo:
+   Registrar propietario (gato saludando), Registrar mascota (perro), Agendar cita (gato),
+   Buscar (gato con lupa), Reporte y Exportar (vaca), Atender cita (perro),
+   Cancelar cita y Eliminar mascota (perro triste), Salir (gato dormido).
+3. El menu ahora esta dentro de un cuadro alineado.
+4. Console.OutputEncoding en UTF-8 para que se vean bien la ñ y los acentos.
+5. README.md para GitHub y .gitignore (no sube bin, obj ni datos).
 
-ERRORES SOLUCIONADOS: 11 y 12
+ERRORES SOLUCIONADOS: ninguno (version de presentacion)
 
 ERRORES QUE SIGUEN: ninguno marcado
 
-La v0.15 es la final: separadores y arte ASCII en un modulo propio (ModuloArte).
+NOTA: no hay colores. Para cambiar un dibujo solo se edita ModuloArte.cs.
