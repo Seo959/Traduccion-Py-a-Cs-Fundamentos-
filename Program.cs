@@ -1,5 +1,3 @@
-// v0.15 - Version final: separadores y animales ASCII
-
 using Biblioteca;
 using static Biblioteca.ModuloConsola;
 
